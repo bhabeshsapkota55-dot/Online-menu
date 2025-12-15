@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TapServe | Digital Menu</title>
+    <!-- React & Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        :root {
+            --primary-black: #0A0A0A;
+            --secondary-black: #1A1A1A;
+            --accent-gold: #D4AF37;
+            --light-gold: #F4E4A6;
+            --text-light: #E8E8E8;
+            --text-gray: #AAAAAA;
+            --border-color: #333333;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            --card-shadow: 0 8px 30px rgba(212, 175, 55, 0.15);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--primary-black);
+            color: var(--text-light);
+            min-height: 100vh;
+            padding: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* App Container */
+        .app-container {
+            max-width: 100%;
+            min-height: 100vh;
+            margin: 0 auto;
+            background: var(--primary-black);
+            position: relative;
+            padding-bottom: 70px; /* Space for bottom nav */
+        }
+        
+        /* Navigation */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 300;
+            letter-spacing: 4px;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+        }
+        
+        .top-nav-icons {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            font-size: 1.2rem;
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            transition: var(--transition);
+        }
+        
+        .nav-icon.active {
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--accent-gold);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+        
+        .nav-icon:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            z-index: 1000;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            color: var(--text-gray);
+            text-decoration: none;
+            transition: var(--transition);
+            border-radius: 12px;
+        }
+        
+        .nav-item.active {
+            color: var(--accent-gold);
+            background: rgba(212, 175, 55, 0.1);
+        }
+        
+        .nav-icon-large {
+            font-size: 1.4rem;
+        }
+        
+        .nav-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        /* Page Content */
+        .page-content {
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Home Page */
+        .welcome-section {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .welcome-title {
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: var(--accent-gold);
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+        
+        .welcome-subtitle {
+            color: var(--text-gray);
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(212, 175, 55, 0.1);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+        
+        .stat-label {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        /* About Page */
+        .about-section {
+            padding: 20px 0;
+        }
+        
+        .about-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .about-text {
+            color: var(--text-gray);
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+        
+        .features-list {
+            list-style: none;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            color: var(--text-light);
+        }
+        
+        .feature-icon {
+            color: var(--accent-gold);
+            font-size: 1.2rem;
+            min-width: 24px;
+        }
+        
+        /* Dishes Page */
+        .dishes-grid {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .dish-card {
+            background: linear-gradient(145deg, #151515, #0F0F0F);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .dish-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(212, 175, 55, 0.3);
+            box-shadow: var(--card-shadow);
+        }
+        
+        .dish-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .dish-name {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+        
+        .dish-price {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05));
+            color: var(--accent-gold);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 1.1rem;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        
+        .dish-description {
+            color: var(--text-gray);
+            line-height: 1.6;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+        
+        .dish-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .tag {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-gray);
+        }
+        
+        .tag.veg { background: rgba(76, 175, 80, 0.1); color: #4CAF50; }
+        .tag.nonveg { background: rgba(244, 67, 54, 0.1); color: #F44336; }
+        .tag.sweet { background: rgba(255, 193, 7, 0.1); color: #FFC107; }
+        .tag.savory { background: rgba(156, 39, 176, 0.1); color: #9C27B0; }
+        
+        /* Order Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            background: var(--secondary-black);
+            border-radius: 24px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .modal-text {
+            color: var(--text-gray);
+            text-align: center;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .modal-btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .modal-btn.yes {
+            background: linear-gradient(135deg, var(--accent-gold), #B8860B);
+            color: var(--primary-black);
+        }
+        
+        .modal-btn.no {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .modal-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* Payment Page */
+        .payment-methods {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .payment-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: var(--transition);
+        }
+        
+        .payment-card.active {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: var(--accent-gold);
+        }
+        
+        .payment-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(212, 175, 55, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+        }
+        
+        .payment-info h4 {
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+        
+        .payment-info p {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+        
+        .order-now-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--accent-gold), #B8860B);
+            color: var(--primary-black);
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .order-now-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+        
+        /* Phone Call Button */
+        .call-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: var(--transition);
+        }
+        
+        .call-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 211, 102, 0.3);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .welcome-title {
+                font-size: 2rem;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                padding: 25px 20px;
+            }
+            
+            .modal-buttons {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .page-content {
+                padding: 15px;
+            }
+            
+            .nav-item {
+                padding: 8px 12px;
+            }
+            
+            .nav-label {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        // Menu Data with updated prices
+        const MenuData = [
+            {
+                id: 1,
+                name: "Khurma",
+                description: "Crispy, sweet fried pastry made with flour, milk, and sugar, twisted into delicate shapes and deep-fried to golden perfection.",
+                price: "Rs 15 per piece",
+                tags: ["sweet", "fried", "veg"],
+                category: "dessert"
+            },
+            {
+                id: 2,
+                name: "Bara",
+                description: "Savory lentil pancakes made from ground black lentils, seasoned with herbs and spices, served with traditional accompaniments.",
+                price: "Rs 20 per piece",
+                tags: ["savory", "veg", "gluten-free"],
+                category: "snack"
+            },
+            {
+                id: 3,
+                name: "Milk Tea",
+                description: "Premium black tea leaves brewed with fresh milk and a hint of aromatic spices, creating a rich and comforting beverage.",
+                price: "Rs 25 per cup",
+                tags: ["hot", "veg", "beverage"],
+                category: "beverage"
+            },
+            {
+                id: 4,
+                name: "Black Coffee",
+                description: "Single-origin coffee beans, freshly ground and brewed to extract full-bodied flavor with rich aroma and subtle acidity.",
+                price: "Rs 30 per cup",
+                tags: ["hot", "veg", "beverage"],
+                category: "beverage"
+            },
+            {
+                id: 5,
+                name: "Chicken Roast",
+                description: "Tender chicken marinated in traditional spices, roasted slowly to achieve crispy skin and juicy, flavorful meat.",
+                price: "Rs 150 per 6 pieces",
+                tags: ["savory", "nonveg", "main"],
+                category: "main"
+            },
+            {
+                id: 6,
+                name: "Gajar Halwa",
+                description: "Slow-cooked carrot pudding made with fresh carrots, milk, ghee, and dried fruits, garnished with nuts and edible silver leaf.",
+                price: "Rs 120 per serving",
+                tags: ["sweet", "veg", "dessert"],
+                category: "dessert"
+            }
+        ];
+
+        // React Components
+        const HomePage = () => (
+            <div className="page-content">
+                <div className="welcome-section">
+                    <h1 className="welcome-title">Welcome to TapServe</h1>
+                    <p className="welcome-subtitle">
+                        Experience premium dining with our digital menu. Browse dishes, place orders, 
+                        and make payments seamlessly with just a few taps.
+                    </p>
+                    
+                    <div className="stats-container">
+                        <div className="stat-card">
+                            <div className="stat-number">6</div>
+                            <div className="stat-label">Premium Dishes</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-number">24/7</div>
+                            <div className="stat-label">Service Available</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-number">✆</div>
+                            <div className="stat-label">Instant Ordering</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-number">💳</div>
+                            <div className="stat-label">Cash Payment</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const AboutPage = () => (
+            <div className="page-content">
+                <div className="about-section">
+                    <div className="about-card">
+                        <h2 className="section-title">
+                            <i className="fas fa-info-circle"></i>
+                            About Us
+                        </h2>
+                        <p className="about-text">
+                            TapServe brings you a revolutionary digital dining experience. 
+                            Our contactless menu system ensures hygiene, convenience, and 
+                            efficiency for both customers and staff.
+                        </p>
+                        
+                        <ul className="features-list">
+                            <li className="feature-item">
+                                <i className="fas fa-bolt feature-icon"></i>
+                                <span>Instant menu access via QR code or NFC tap</span>
+                            </li>
+                            <li className="feature-item">
+                                <i className="fas fa-mobile-alt feature-icon"></i>
+                                <span>Mobile-optimized interface for seamless browsing</span>
+                            </li>
+                            <li className="feature-item">
+                                <i className="fas fa-clock feature-icon"></i>
+                                <span>Real-time order placement and updates</span>
+                            </li>
+                            <li className="feature-item">
+                                <i className="fas fa-shield-alt feature-icon"></i>
+                                <span>Secure cash payment system</span>
+                            </li>
+                            <li className="feature-item">
+                                <i className="fas fa-headset feature-icon"></i>
+                                <span>Direct phone support for order assistance</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div className="about-card">
+                        <h2 className="section-title">
+                            <i className="fas fa-phone-alt"></i>
+                            Contact Information
+                        </h2>
+                        <p className="about-text">
+                            For orders, inquiries, or support, please contact us directly:
+                        </p>
+                        <a href="tel:9867938198" className="call-button">
+                            <i className="fas fa-phone"></i>
+                            Call Now: 9867938198
+                        </a>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const DishesPage = () => (
+            <div className="page-content">
+                <h2 className="section-title" style={{marginBottom: '25px'}}>
+                    <i className="fas fa-utensils"></i>
+                    Our Menu
+                </h2>
+                
+                <div className="dishes-grid">
+                    {MenuData.map(dish => (
+                        <div key={dish.id} className="dish-card">
+                            <div className="dish-header">
+                                <h3 className="dish-name">{dish.name}</h3>
+                                <div className="dish-price">{dish.price}</div>
+                            </div>
+                            <p className="dish-description">{dish.description}</p>
+                            <div className="dish-tags">
+                                {dish.tags.includes('veg') && <span className="tag veg">Vegetarian</span>}
+                                {dish.tags.includes('nonveg') && <span className="tag nonveg">Non-Vegetarian</span>}
+                                {dish.tags.includes('sweet') && <span className="tag sweet">Sweet</span>}
+                                {dish.tags.includes('savory') && <span className="tag savory">Savory</span>}
+                                {dish.tags.includes('fried') && <span className="tag">Fried</span>}
+                                {dish.tags.includes('hot') && <span className="tag">Hot</span>}
+                                {dish.tags.includes('beverage') && <span className="tag">Beverage</span>}
+                                {dish.tags.includes('gluten-free') && <span className="tag">Gluten-Free</span>}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const PaymentPage = () => (
+            <div className="page-content">
+                <h2 className="section-title">
+                    <i className="fas fa-credit-card"></i>
+                    Payment Methods
+                </h2>
+                
+                <div className="payment-methods">
+                    <div className="payment-card active">
+                        <div className="payment-icon">
+                            <i className="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div className="payment-info">
+                            <h4>Cash Payment</h4>
+                            <p>Pay with cash upon delivery or pickup</p>
+                        </div>
+                    </div>
+                    
+                    <div className="payment-card">
+                        <div className="payment-icon">
+                            <i className="fas fa-mobile-alt"></i>
+                        </div>
+                        <div className="payment-info">
+                            <h4>Phone Payment</h4>
+                            <p>Call to arrange payment</p>
+                        </div>
+                    </div>
+                    
+                    <button className="order-now-btn" onClick={() => window.showOrderModal()}>
+                        <i className="fas fa-shopping-cart"></i> Place Order Now
+                    </button>
+                </div>
+            </div>
+        );
+
+        const OrderModal = ({ onClose, onConfirm }) => (
+            <div className="modal-overlay" onClick={onClose}>
+                <div className="modal-content" onClick={e => e.stopPropagation()}>
+                    <h3 className="modal-title">
+                        <i className="fas fa-shopping-cart"></i> Order Confirmation
+                    </h3>
+                    <p className="modal-text">
+                        Are you sure you want to place an order? 
+                        This will initiate a phone call to our restaurant for order confirmation.
+                    </p>
+                    
+                    <div className="modal-buttons">
+                        <button className="modal-btn yes" onClick={onConfirm}>
+                            Yes, Call to Order
+                        </button>
+                        <button className="modal-btn no" onClick={onClose}>
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+
+        // Main App Component
+        const App = () => {
+            const [currentPage, setCurrentPage] = React.useState('home');
+            const [showOrderModal, setShowOrderModal] = React.useState(false);
+            
+            const handleOrderClick = () => {
+                setShowOrderModal(true);
+            };
+            
+            const handleOrderConfirm = () => {
+                // Initiate phone call
+                window.location.href = 'tel:9867938198';
+                setShowOrderModal(false);
+            };
+            
+            // Make function available globally
+            React.useEffect(() => {
+                window.showOrderModal = () => setShowOrderModal(true);
+            }, []);
+            
+            const renderPage = () => {
+                switch(currentPage) {
+                    case 'home': return <HomePage />;
+                    case 'about': return <AboutPage />;
+                    case 'dishes': return <DishesPage />;
+                    case 'payment': return <PaymentPage />;
+                    default: return <HomePage />;
+                }
+            };
+            
+            return (
+                <div className="app-container">
+                    {/* Top Navigation */}
+                    <nav className="top-nav">
+                        <div className="logo">TapServe</div>
+                        <div className="top-nav-icons">
+                            <div className={`nav-icon ${currentPage === 'home' ? 'active' : ''}`}
+                                 onClick={() => setCurrentPage('home')}>
+                                <i className="fas fa-home"></i>
+                            </div>
+                            <div className="nav-icon" onClick={handleOrderClick}>
+                                <i className="fas fa-shopping-cart"></i>
+                            </div>
+                        </div>
+                    </nav>
+                    
+                    {/* Main Content */}
+                    {renderPage()}
+                    
+                    {/* Bottom Navigation */}
+                    <nav className="bottom-nav">
+                        <a className={`nav-item ${currentPage === 'home' ? 'active' : ''}`}
+                           onClick={() => setCurrentPage('home')}>
+                            <i className="fas fa-home nav-icon-large"></i>
+                            <span className="nav-label">Home</span>
+                        </a>
+                        
+                        <a className={`nav-item ${currentPage === 'about' ? 'active' : ''}`}
+                           onClick={() => setCurrentPage('about')}>
+                            <i className="fas fa-info-circle nav-icon-large"></i>
+                            <span className="nav-label">About</span>
+                        </a>
+                        
+                        <a className={`nav-item ${currentPage === 'dishes' ? 'active' : ''}`}
+                           onClick={() => setCurrentPage('dishes')}>
+                            <i className="fas fa-utensils nav-icon-large"></i>
+                            <span className="nav-label">Dishes</span>
+                        </a>
+                        
+                        <a className={`nav-item ${currentPage === 'payment' ? 'active' : ''}`}
+                           onClick={() => setCurrentPage('payment')}>
+                            <i className="fas fa-credit-card nav-icon-large"></i>
+                            <span className="nav-label">Payment</span>
+                        </a>
+                        
+                        <a className="nav-item" onClick={handleOrderClick}>
+                            <i className="fas fa-shopping-cart nav-icon-large"></i>
+                            <span className="nav-label">Order</span>
+                        </a>
+                    </nav>
+                    
+                    {/* Order Modal */}
+                    {showOrderModal && (
+                        <OrderModal 
+                            onClose={() => setShowOrderModal(false)}
+                            onConfirm={handleOrderConfirm}
+                        />
+                    )}
+                </div>
+            );
+        };
+
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
